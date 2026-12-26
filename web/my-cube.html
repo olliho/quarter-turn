@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solve your own cube: Quarter Turn</title>
+  <meta name="description" content="Got a mixed-up cube in your hands? Tap in its colours and follow the arrows, one turn at a time, until it is solved.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#dddcd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Solve your own cube">
+  <meta property="og:description" content="Tap in the colours of your cube and follow the arrows, one turn at a time.">
+  <meta property="og:url" content="SITE_URL/my-cube.html">
+  <meta property="og:image" content="SITE_URL/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/play.css">
+  <link rel="stylesheet" href="css/learn.css">
+  <link rel="stylesheet" href="css/my-cube.css">
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body>
+  <main class="app">
+    <div id="stage" role="img" aria-label="3D picture of your cube. The next turn is described in the text."></div>
+
+    <header class="top">
+      <p class="brand"><a href="./">Quarter Turn</a></p>
+      <nav aria-label="Pages">
+        <a href="./">Play</a>
+        <a href="learn.html">Learn</a>
+        <a href="my-cube.html" aria-current="page">My cube</a>
+        <a href="rules-against-ai.html" aria-label="Rules against AI"><span class="wide">Rules against </span>AI</a>
+      </nav>
+      <div class="clock"><span id="left-over"></span></div>
+    </header>
+
+    <section class="say" aria-live="polite">
+      <p class="step" id="step">&nbsp;</p>
+      <h1 id="title">Show me your cube</h1>
+      <p id="text">Tap in the colours of all six sides.</p>
+      <noscript><p>The cube needs JavaScript. <a href="rules-against-ai.html">The story behind it</a> works without.</p></noscript>
+    </section>
+
+    <div id="side" role="group" aria-label="Stickers of this side">
+      <p id="above"></p>
+      <div id="stickers"></div>
+    </div>
+
+    <div class="pad" id="palette" role="group" aria-label="Colours"></div>
+
+    <div class="bar" role="group" aria-label="Steps">
+      <button class="icon" id="back" aria-label="One step back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3v14L5 10zM3 3h2v14H3z"/></svg></button>
+      <button id="main">Next side</button>
+      <button id="other">Try an example</button>
+    </div>
+
+    <div class="game" role="group" aria-label="Cube">
+      <button id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v4h4M4.300 8A6.500 6.500 0 1 1 3.500 11"/></svg><span>New colours</span></button>
+    </div>
+
+    <section class="road" aria-label="Progress">
+      <ol id="sequence" aria-label="Moves that belong together"></ol>
+      <ol id="sides" aria-label="Sides"></ol>
+      <ol id="phases" aria-hidden="true"></ol>
+      <p class="keys"></p>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <script type="module" src="js/my-cube.js"></script>
+</body>
+</html>

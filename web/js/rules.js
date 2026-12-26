@@ -9,7 +9,7 @@ const rowOf = (i) => Math.floor((i % 9) / 3);
 const colOf = (i) => i % 3;
 const SIDES = [F, R, B, L]; // clockwise, seen from above
 
-const EDGES = [
+export const EDGES = [
   [at(U, 2, 1), at(F, 0, 1)], [at(U, 1, 0), at(L, 0, 1)],
   [at(U, 0, 1), at(B, 0, 1)], [at(U, 1, 2), at(R, 0, 1)],
   [at(D, 0, 1), at(F, 2, 1)], [at(D, 1, 0), at(L, 2, 1)],
@@ -17,7 +17,7 @@ const EDGES = [
   [at(F, 1, 0), at(L, 1, 2)], [at(F, 1, 2), at(R, 1, 0)],
   [at(B, 1, 2), at(L, 1, 0)], [at(B, 1, 0), at(R, 1, 2)],
 ];
-const CORNERS = [
+export const CORNERS = [
   [at(U, 2, 2), at(F, 0, 2), at(R, 0, 0)], [at(U, 0, 2), at(R, 0, 2), at(B, 0, 0)],
   [at(U, 0, 0), at(B, 0, 2), at(L, 0, 0)], [at(U, 2, 0), at(L, 0, 2), at(F, 0, 0)],
   [at(D, 0, 2), at(F, 2, 2), at(R, 2, 0)], [at(D, 2, 2), at(R, 2, 2), at(B, 2, 0)],
