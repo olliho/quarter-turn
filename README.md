@@ -24,7 +24,10 @@ learning, which got nowhere, and the mistakes on the way.
 - "Solve it for me" goes through seven steps, about 116 turns for a full scramble. You can
   pause, step back and change the speed.
 - "Show move" draws the next move on the cube as an arrow.
-- A clock, best times that stay in your browser, and links that share a scramble.
+- A trainer teaches the solution in seven lessons. Every cube is prepared for one step: first
+  you follow arrows, then letters, then you do it from memory. The letters fit the way you hold
+  the cube, so you can use them on a real one.
+- A clock, best times and lesson progress that stay in your browser, and links that share a scramble.
 - No server, no cookies, no tracking.
 
 ## Run it

@@ -4,12 +4,15 @@ import * as THREE from "../vendor/three.module.min.js";
 import { RoundedBoxGeometry } from "../vendor/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "../vendor/RoomEnvironment.js";
 import { AXIS, FACES, quarters, toMove } from "./engine.js";
+import { YAW, frontAt, thetaFor } from "./hold.js";
 import { Pieces, turnAngle } from "./pieces.js";
 
 const STICKER = { U: 0xf7f7f3, D: 0xffcf1a, F: 0x0f9d58, B: 0x1256c4, L: 0xff7a12, R: 0xd0182b };
+const MUTED = 0x55585c;
 const ACCENT = 0xff5a1f;
 const INK = 0x17181a;
 const FLIP_AXIS = new THREE.Vector3(1, 0, -1).normalize();
+const UP = new THREE.Vector3(0, 1, 0);
 const FOV = 28;
 
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -25,15 +28,13 @@ function roundedSquare(size, r) {
   return s;
 }
 
-function pieceFactory() {
+function pieceFactory(colour) {
   const body = new RoundedBoxGeometry(0.985, 0.985, 0.985, 4, 0.1);
   const plastic = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.42 });
   const sticker = new THREE.ExtrudeGeometry(roundedSquare(0.8, 0.13), {
     depth: 0.012, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012,
     bevelSegments: 2, curveSegments: 6,
   });
-  const colour = Object.fromEntries(FACES.map((f) =>
-    [f, new THREE.MeshStandardMaterial({ color: STICKER[f], roughness: 0.3 })]));
   const out = new THREE.Vector3(0, 0, 1);
   return (faces) => {
     const group = new THREE.Group();
@@ -46,28 +47,32 @@ function pieceFactory() {
       mesh.quaternion.setFromUnitVectors(out, axis);
       mesh.position.copy(axis).multiplyScalar(0.49);
       mesh.receiveShadow = true;
+      mesh.userData.face = face;
       group.add(mesh);
     }
     return group;
   };
 }
 
+const paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.3 });
+
 export class CubeView {
   /**
    * `area()` returns { top, bottom, width } in CSS pixels: the free part of
    * the stage. `onGrab` is called when a layer is taken, `onTurn(move)` when
-   * the visitor has turned it.
+   * the visitor has turned it, `onLook` when another side comes to the front.
    */
-  constructor(stage, { area, onGrab, onTurn }) {
+  constructor(stage, { area, onGrab, onTurn, onLook }) {
     this.stage = stage;
     this.area = area;
     this.onGrab = onGrab;
     this.onTurn = onTurn;
+    this.onLook = onLook;
     this.calm = matchMedia("(prefers-reduced-motion: reduce)");
     this.queue = [];
     this.active = null; // the turn that is being animated
     this.drag = null;
-    this.look = { theta: 0.672, phi: 1.09, dTheta: 0, dPhi: 0 };
+    this.look = { theta: YAW, phi: 1.09, dTheta: 0, dPhi: 0, goal: null };
     this.flip = { now: 0, goal: 0 };
     this.spin = 0;
     this.frame = 0;
@@ -86,7 +91,6 @@ export class CubeView {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     const sun = new THREE.DirectionalLight(0xfff6e8, 2.2);
-    sun.position.set(4, 9, 5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 26 });
@@ -94,7 +98,7 @@ export class CubeView {
     sun.shadow.blurSamples = 16;
     sun.shadow.bias = -0.0006;
     const fill = new THREE.DirectionalLight(0xffffff, 0.7);
-    fill.position.set(7, 1, 2);
+    this.lights = [[sun, new THREE.Vector3(4, 9, 5)], [fill, new THREE.Vector3(7, 1, 2)]];
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(5.4, 48), new THREE.ShadowMaterial());
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.position.y = -2.35;
@@ -102,7 +106,9 @@ export class CubeView {
     this.scene.add(sun, fill, this.floor);
 
     this.cube = new THREE.Group();
-    this.pieces = new Pieces(pieceFactory());
+    this.paint = Object.fromEntries(FACES.map((f) => [f, paint(STICKER[f])]));
+    this.muted = paint(MUTED);
+    this.pieces = new Pieces(pieceFactory(this.paint));
     this.cube.add(...this.pieces.all);
     this.arrow = new THREE.Group();
     this.arrowMove = null;
@@ -190,6 +196,36 @@ export class CubeView {
 
   setFlipped(flipped) {
     this.flip.goal = flipped ? 1 : 0;
+    this.draw();
+  }
+
+  /** The side that is in front of the visitor, also while the cube moves. */
+  get front() {
+    return frontAt(this.flip.goal === 1, this.look.goal ?? this.look.theta);
+  }
+
+  /** Turns the whole cube so that `front` is in front; `now` without moving. */
+  hold(flipped, front, now = false) {
+    this.flip.goal = flipped ? 1 : 0;
+    this.look.dTheta = this.look.dPhi = 0;
+    this.look.goal = thetaFor(flipped, front, this.look.theta);
+    if (now) {
+      this.look.theta = this.look.goal;
+      // Just short of the end, so that the next frame puts everything in place.
+      this.flip.now = this.flip.goal - 0.001;
+    }
+    this.onLook?.();
+    this.draw();
+  }
+
+  /** Greys out the stickers for which `matters(faces, face)` is false. */
+  focus(matters) {
+    for (const piece of this.pieces.all) {
+      for (const mesh of piece.children) {
+        const { face } = mesh.userData;
+        if (face) mesh.material = matters(piece.userData.faces, face) ? this.paint[face] : this.muted;
+      }
+    }
     this.draw();
   }
 
@@ -373,11 +409,14 @@ export class CubeView {
   }
 
   moveLook(dTheta, dPhi) {
+    const { front } = this;
+    this.look.goal = null;
     this.look.theta += dTheta;
     this.look.phi = Math.min(Math.PI - 0.3, Math.max(0.3, this.look.phi + dPhi));
     this.placeCamera();
     this.placeArrow();
     this.draw();
+    if (this.front !== front) this.onLook?.();
   }
 
   // ---- Camera and drawing ------------------------------------------------
@@ -400,6 +439,10 @@ export class CubeView {
   placeCamera() {
     this.camera.position.setFromSphericalCoords(this.distance, this.look.phi, this.look.theta);
     this.camera.lookAt(0, 0, 0);
+    // The light comes along, as if the visitor turned the cube in the hand.
+    const turned = this.look.theta - YAW;
+    for (const [light, place] of this.lights) light.position.copy(place).applyAxisAngle(UP, turned);
+    this.scene.environmentRotation.y = turned;
     this.camera.updateMatrixWorld();
   }
 
@@ -410,6 +453,10 @@ export class CubeView {
   tick(now) {
     this.frame = 0;
     let again = false;
+    // Share of a movement for one frame, the same speed on every screen.
+    const frames = Math.min(6, Math.max(0.2, (now - (this.last ?? now)) / 16.7)) || 1;
+    this.last = now;
+    const part = (share) => (this.calm.matches ? 1 : 1 - (1 - share) ** frames);
     if (this.active) {
       const a = this.active;
       a.start ??= now;
@@ -424,9 +471,9 @@ export class CubeView {
     }
     if (this.flip.now !== this.flip.goal || this.spin) {
       const { flip } = this;
-      flip.now += (flip.goal - flip.now) * (this.calm.matches ? 1 : 0.09);
+      flip.now += (flip.goal - flip.now) * part(0.09);
       if (Math.abs(flip.goal - flip.now) < 0.002) flip.now = flip.goal;
-      this.spin = this.spin > 0.002 ? this.spin * 0.965 : 0;
+      this.spin = this.spin > 0.002 ? this.spin * 0.965 ** frames : 0;
       this.cube.rotation.set(0, 0, 0);
       this.cube.rotateOnWorldAxis(FLIP_AXIS, flip.now * Math.PI);
       this.cube.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), this.spin * Math.PI * 2);
@@ -434,6 +481,16 @@ export class CubeView {
       again = true;
     }
     const { look } = this;
+    if (look.goal !== null) {
+      look.theta += (look.goal - look.theta) * part(0.12);
+      if (Math.abs(look.goal - look.theta) < 0.002) {
+        look.theta = look.goal;
+        look.goal = null;
+      }
+      this.placeCamera();
+      this.placeArrow();
+      again = true;
+    }
     if (!this.drag && !this.calm.matches && Math.hypot(look.dTheta, look.dPhi) > 0.0004) {
       look.dTheta *= 0.93;
       look.dPhi *= 0.93;

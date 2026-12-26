@@ -24,9 +24,9 @@ const CORNERS = [
   [at(D, 2, 0), at(B, 2, 2), at(L, 2, 0)], [at(D, 0, 0), at(L, 2, 2), at(F, 2, 0)],
 ];
 // Per layer: the four pieces in their normal order.
-const CROSS = [F, R, B, L];
-const CORNER_TARGETS = [[[U, F, R], "R"], [[U, R, B], "B"], [[U, B, L], "L"], [[U, L, F], "F"]];
-const MIDDLE = [[F, R], [R, B], [B, L], [L, F]];
+export const CROSS = [F, R, B, L];
+export const CORNER_TARGETS = [[[U, F, R], "R"], [[U, R, B], "B"], [[U, B, L], "L"], [[U, L, F], "F"]];
+export const MIDDLE = [[F, R], [R, B], [B, L], [L, F]];
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 const prime = (face) => `${face}'`;
