@@ -49,12 +49,12 @@ button {
   font-size: 1.125rem; font-weight: 650;
 }
 .pad button::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.28); }
-.pad [data-move^="U"] { --c: #f7f7f3; }
-.pad [data-move^="D"] { --c: #ffcf1a; }
-.pad [data-move^="F"] { --c: #0f9d58; }
-.pad [data-move^="B"] { --c: #1256c4; }
-.pad [data-move^="L"] { --c: #ff7a12; }
-.pad [data-move^="R"] { --c: #d0182b; }
+.pad [data-face="U"] { --c: #f7f7f3; }
+.pad [data-face="D"] { --c: #ffcf1a; }
+.pad [data-face="F"] { --c: #0f9d58; }
+.pad [data-face="B"] { --c: #1256c4; }
+.pad [data-face="L"] { --c: #ff7a12; }
+.pad [data-face="R"] { --c: #d0182b; }
 .pad button.next { background: var(--hot); color: var(--on-hot); }
 
 .bar { grid-area: bar; }
@@ -120,7 +120,7 @@ button {
   }
   .brand { font-size: 1.125rem; }
   .top { flex-wrap: wrap; gap: 0 14px; }
-  .top nav { order: 3; width: 100%; gap: 18px; height: 40px; align-items: center; }
+  .top nav { order: 3; width: 100%; gap: 14px; height: 40px; align-items: center; }
   .clock { gap: 12px; font-size: 0.875rem; }
   .clock b { font-size: 1.125rem; }
   .clock .best { display: none; }

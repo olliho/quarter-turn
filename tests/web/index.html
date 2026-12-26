@@ -9,6 +9,7 @@
 <script type="module">
 import { tests } from "./tests.js";
 import "./view-tests.js";
+import "./lesson-tests.js";
 const load = async (name) => (await fetch(`../fixtures/${name}`)).json();
 let failed = 0;
 for (const { name, run } of tests) {

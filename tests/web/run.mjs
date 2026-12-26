@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { tests } from "./tests.js";
 import "./view-tests.js";
+import "./lesson-tests.js";
 
 const load = async (name) =>
   JSON.parse(await readFile(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));

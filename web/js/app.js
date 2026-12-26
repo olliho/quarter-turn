@@ -3,8 +3,8 @@ import { FACES, decode, encode, invertMove, isMove, scramble } from "./engine.js
 import { Game } from "./game.js";
 import { PHASE_COUNT } from "./solution.js";
 import { CubeView } from "./cube-view.js";
+import { $, SIDE_NAME, formatTime, freeArea, makeClock, noPicture, pretty, say, store, wait } from "./shared.js";
 
-const $ = (id) => document.getElementById(id);
 const PHASES = [
   ["White cross", "Bring the four white edges home, so that the white side shows a plus."],
   ["White corners", "Drop the four white corners in between. That finishes the first layer."],
@@ -17,17 +17,6 @@ const PHASES = [
 const YELLOW_FROM = 3; // from this phase on, the cube is shown yellow side up
 const SPEEDS = [0.5, 1, 2, 4];
 const FULL_SCRAMBLE = 15; // shorter scrambles do not count for best times
-const pretty = (move) => move.replace("'", "′");
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-
-const store = {
-  get(name, fallback) {
-    try { return JSON.parse(localStorage.getItem(`quarter-turn.${name}`)) ?? fallback; } catch { return fallback; }
-  },
-  set(name, value) {
-    try { localStorage.setItem(`quarter-turn.${name}`, JSON.stringify(value)); } catch { /* private mode */ }
-  },
-};
 
 let game;
 let view;
@@ -41,34 +30,7 @@ let shared = false;
 
 // ---- Clock -----------------------------------------------------------------
 
-const clock = {
-  before: 0,
-  since: null,
-  timer: 0,
-  get ms() { return this.before + (this.since === null ? 0 : performance.now() - this.since); },
-  start() {
-    if (this.since !== null) return;
-    this.since = performance.now();
-    this.timer = setInterval(showTime, 200);
-  },
-  stop() {
-    this.before = this.ms;
-    this.since = null;
-    clearInterval(this.timer);
-    showTime();
-  },
-  reset() {
-    this.stop();
-    this.before = 0;
-    showTime();
-  },
-};
-
-function formatTime(ms, tenths = false) {
-  const s = tenths ? Math.floor(ms / 100) / 10 : Math.floor(ms / 1000);
-  const rest = tenths ? (s % 60).toFixed(1).padStart(4, "0") : String(s % 60).padStart(2, "0");
-  return `${Math.floor(s / 60)}:${rest}`;
-}
+const clock = makeClock(showTime);
 
 function showTime() {
   $("time").textContent = formatTime(clock.ms);
@@ -77,11 +39,6 @@ function showTime() {
 const bestTimes = () => store.get("best", []).filter((b) => Number.isFinite(b?.ms));
 
 // ---- What the page shows ---------------------------------------------------
-
-/** Changes text only when needed, so that screen readers do not repeat it. */
-function say(id, text) {
-  if ($(id).textContent !== text) $(id).textContent = text;
-}
 
 function show() {
   const { phase, solved } = game;
@@ -347,15 +304,15 @@ function openLink() {
 
 // ---- Controls --------------------------------------------------------------
 
-const SIDE = { U: "white", D: "yellow", F: "green", B: "blue", L: "orange", R: "red" };
 for (const face of FACES) {
   for (const move of [face, `${face}'`]) {
     const b = $("pad").appendChild(document.createElement("button"));
     b.type = "button";
     b.dataset.move = move;
+    b.dataset.face = face;
     b.textContent = pretty(move);
-    b.setAttribute("aria-label", `${move}: ${SIDE[face]} side, ${move === face ? "clockwise" : "anticlockwise"}`);
-    b.title = `${SIDE[face]} side, ${move === face ? "clockwise" : "anticlockwise"}`;
+    b.setAttribute("aria-label", `${move}: ${SIDE_NAME[face]} side, ${move === face ? "clockwise" : "anticlockwise"}`);
+    b.title = `${SIDE_NAME[face]} side, ${move === face ? "clockwise" : "anticlockwise"}`;
   }
 }
 for (const [name] of PHASES) {
@@ -425,29 +382,14 @@ window.addEventListener("hashchange", () => { if (location.hash) openLink(); });
 
 // ---- Start -----------------------------------------------------------------
 
-/** The part of the screen that is free for the cube, in CSS pixels. */
-function area() {
-  const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-  const stage = box("#stage");
-  const narrow = innerWidth <= 820 && innerHeight > 480;
-  return {
-    top: (narrow ? box(".say").bottom : box(".top").bottom) - stage.top,
-    bottom: box(".bar").top - stage.top,
-    width: narrow ? stage.width : stage.width * 0.52,
-    units: narrow ? 5.2 : 5.3,
-  };
-}
-
 try {
   view = new CubeView($("stage"), {
-    area,
+    area: freeArea,
     onGrab: () => { playing = false; },
     onTurn: (move) => turn(move, true),
   });
 } catch (error) {
-  console.error(error);
-  const p = $("stage").appendChild(document.createElement("p"));
-  p.textContent = "This browser cannot draw the 3D cube (WebGL is switched off or missing).";
+  noPicture(error);
 }
 openLink();
 document.fonts?.ready.then(() => view?.resize());
