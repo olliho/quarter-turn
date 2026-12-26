@@ -60,7 +60,7 @@ export class CubeView {
   /**
    * `area()` returns { top, bottom, width } in CSS pixels: the free part of
    * the stage. `onGrab` is called when a layer is taken, `onTurn(move)` when
-   * the visitor has turned it, `onLook` when another side comes to the front.
+   * the visitor has turned it (without it, layers cannot be dragged), `onLook` when another side comes to the front.
    */
   constructor(stage, { area, onGrab, onTurn, onLook }) {
     this.stage = stage;
@@ -87,9 +87,17 @@ export class CubeView {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
-    const pmrem = new THREE.PMREMGenerator(gl);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    const reflections = () => {
+      const pmrem = new THREE.PMREMGenerator(gl);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+    };
+    reflections();
+    // Phones may take the graphics memory away while another app is in front.
+    gl.domElement.addEventListener("webglcontextrestored", () => {
+      reflections();
+      this.draw();
+    });
     const sun = new THREE.DirectionalLight(0xfff6e8, 2.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -297,13 +305,13 @@ export class CubeView {
       this.look.dTheta = this.look.dPhi = 0;
       this.drag = {
         id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY,
-        hit: this.hit(e), face: null, turns: 0,
+        hit: this.onTurn ? this.hit(e) : null, face: null, turns: 0,
       };
     });
     canvas.addEventListener("pointermove", (e) => {
       const d = this.drag;
       if (!d) {
-        if (e.pointerType === "mouse") canvas.style.cursor = this.hit(e) ? "pointer" : "grab";
+        if (e.pointerType === "mouse") canvas.style.cursor = this.onTurn && this.hit(e) ? "pointer" : "grab";
         return;
       }
       if (e.pointerId !== d.id) return;
@@ -372,7 +380,7 @@ export class CubeView {
         (x / (best.v[0] ** 2 + best.v[1] ** 2)) * 0.5 / 1.5 * cyclic * Math.sign(p[n]) * outer);
       this.pieces.begin(d.face);
       this.placeArrow();
-      this.onGrab();
+      this.onGrab?.();
     }
     d.angle = dx * d.perPixel[0] + dy * d.perPixel[1];
     this.pieces.pose(d.angle);
