@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.claude/
+
+# Large files of the experiments. rl/checkpoints is where the first training
+# runs saved their networks; the scripts now use experiments/rl/checkpoints.
+/data/
+/rl/checkpoints/
+/experiments/**/checkpoints/
+/experiments/**/data/
+
+# The trained networks are attached to a GitHub release.
+/experiments/supervised/models/*.pth

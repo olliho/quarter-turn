@@ -1,0 +1,12 @@
+Quarter Turn uses the work of others:
+
+three.js, MIT License
+  Files: vendor/three.module.min.js, vendor/RoundedBoxGeometry.js, vendor/RoomEnvironment.js
+  Licence: vendor/three-LICENSE.txt
+
+Archivo, SIL Open Font License 1.1
+  File: fonts/archivo.woff2 (reduced to the characters this site needs)
+  Licence: fonts/Archivo-OFL.txt
+
+The code of Quarter Turn itself is available under the MIT License, see the
+LICENSE file in the repository.

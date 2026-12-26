@@ -1,0 +1,46 @@
+/* The page "Rules against AI". */
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
+.top, main, footer { width: min(1120px, 100%); margin-inline: auto; padding-inline: clamp(16px, 4vw, 44px); }
+.top { padding-block: 20px; }
+a { color: inherit; text-underline-offset: 0.18em; }
+
+main { padding-bottom: 72px; }
+h1 { max-width: 16ch; margin: clamp(28px, 6vw, 72px) 0 24px; font-size: clamp(2.25rem, 6.4vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; }
+.lead { max-width: 46ch; margin: 0; font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.45; }
+h2 { margin: 0 0 14px; font-size: clamp(1.5rem, 2.6vw, 2.125rem); }
+h3 { margin: 0 0 8px; font-size: 1.25rem; }
+p { margin: 0 0 14px; max-width: 62ch; }
+.soft { color: var(--soft); }
+
+figure { margin: clamp(40px, 7vw, 88px) 0; }
+figcaption { margin-bottom: 28px; }
+.exams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 72px); }
+.exam p { min-height: 4.5em; color: var(--soft); }
+.exam dl { margin: 0; border-left: 2px solid var(--ink); }
+.exam dl > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 0 0 20px 0; }
+.exam dl > div:last-child { padding-bottom: 0; }
+.exam dt { padding-left: 12px; }
+.exam dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.exam dd b { font-size: 1.5rem; font-weight: 750; }
+.bar { grid-column: 1 / -1; height: 22px; border-radius: 0 4px 4px 0; background: var(--ink); }
+/* Cubes solved of 1,000; tests/test_story.py compares this with the measurement. */
+.n0 { width: 0; }
+.n1 { width: 0.1%; }
+.n948 { width: 94.8%; }
+.n1000 { width: 100%; }
+.learned .bar { background: var(--mark); }
+
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 4vw, 56px); margin-bottom: clamp(48px, 7vw, 88px); }
+.big { display: block; margin-bottom: 6px; font-size: clamp(2.25rem, 4.4vw, 3.5rem); font-weight: 750; font-stretch: 112%; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(28px, 5vw, 72px); }
+.go { display: inline-block; margin-top: 8px; padding: 13px 20px; border-radius: 9px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+
+footer { padding-block: 28px 36px; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--soft); }
+footer p { max-width: 80ch; }
+
+:root { --mark: #d23f08; }
+@media (prefers-color-scheme: dark) { :root { --mark: var(--hot); } }
+@media (max-width: 720px) {
+  .exams, .three, .two { grid-template-columns: minmax(0, 1fr); }
+  .exam p { min-height: 0; }
+}

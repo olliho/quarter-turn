@@ -1,0 +1,42 @@
+# Puts web/ on GitHub Pages. Prepared, but not switched on: it runs only when
+# somebody starts it by hand (Actions > Publish the site > Run workflow), and
+# only after Settings > Pages > Source is set to "GitHub Actions".
+# To publish on every change of main, add:
+#
+#   push:
+#     branches: [main]
+name: Publish the site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Fill in the addresses
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          sed -i "s|SITE_URL|${SITE_URL%/}|g; s|REPO_URL|$REPO_URL|g" web/*.html
+          ! grep -n "SITE_URL\|REPO_URL" web/*.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5

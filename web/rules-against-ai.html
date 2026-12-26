@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules against AI: Quarter Turn</title>
+  <meta name="description" content="A neural network copied a rule-based cube solver and seemed to solve nothing. Then the teacher took the same exam.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#dddcd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The network failed the exam. So did its teacher.">
+  <meta property="og:description" content="Rules, a neural network and reinforcement learning on the same 1,000 puzzle cubes.">
+  <meta property="og:url" content="SITE_URL/rules-against-ai.html">
+  <meta property="og:image" content="SITE_URL/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/story.css">
+</head>
+<body>
+  <header class="top">
+    <p class="brand"><a href="./">Quarter Turn</a></p>
+    <nav aria-label="Pages">
+      <a href="./">Play</a>
+      <a href="rules-against-ai.html" aria-current="page">Rules against AI</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>The network failed the exam. So did its teacher.</h1>
+    <p class="lead">Can a computer learn to solve a cube just by watching? A solver with fixed rules played the teacher, and a neural network copied its moves. It copied them very well and still seemed to solve almost nothing. The mistake was in the exam.</p>
+
+    <figure>
+      <figcaption>
+        <h2>The same 1,000 cubes, two exams</h2>
+        <p class="soft">Cubes solved out of 1,000. Each cube was scrambled with 20 random moves.</p>
+      </figcaption>
+      <div class="exams">
+        <section class="exam">
+          <h3>The old exam</h3>
+          <p>A cube counted as failed as soon as any position came back, or after 150 quarter turns.</p>
+          <dl>
+            <div><dt>Fixed rules, the teacher</dt><dd><b>1</b></dd><div class="bar n1"></div></div>
+            <div class="learned"><dt>Neural network, the pupil</dt><dd><b>0</b></dd><div class="bar n0"></div></div>
+            <div class="learned"><dt>Reinforcement learning</dt><dd><b>0</b></dd><div class="bar n0"></div></div>
+          </dl>
+        </section>
+        <section class="exam">
+          <h3>A fair exam</h3>
+          <p>Up to 600 quarter turns. The learned players are stopped early only when they run in an endless loop.</p>
+          <dl>
+            <div><dt>Fixed rules, the teacher</dt><dd><b>1,000</b></dd><div class="bar n1000"></div></div>
+            <div class="learned"><dt>Neural network, the pupil</dt><dd><b>948</b></dd><div class="bar n948"></div></div>
+            <div class="learned"><dt>Reinforcement learning</dt><dd><b>0</b></dd><div class="bar n0"></div></div>
+          </dl>
+        </section>
+      </div>
+    </figure>
+
+    <section class="three" aria-label="The three players">
+      <div>
+        <span class="big">7 steps</span>
+        <h3>The rules</h3>
+        <p>First the white cross, then corner by corner and edge by edge, as beginners learn it. No training and no guessing. This is the solver behind the button “Solve it for me”.</p>
+      </div>
+      <div>
+        <span class="big">98.3 %</span>
+        <h3>The network</h3>
+        <p>So often it picks the teacher’s move on cubes it has never seen. A wrong move is rarely fatal: it looks at the new position and carries on from there. The 52 cubes it missed ended in endless loops.</p>
+      </div>
+      <div>
+        <span class="big">13 %</span>
+        <h3>Learning by trial and error</h3>
+        <p>So many cubes the best agent solves when they are only five turns away. With ten turns it solves none. Its reward came only at the end, and it almost never got there.</p>
+      </div>
+    </section>
+
+    <div class="two">
+      <section>
+        <h2>Why nobody could pass</h2>
+        <p>The rules often take a piece out, turn, and put it back. On the way the cube returns to a position it had before. That happened with 995 of the 1,000 cubes, and 932 needed more than 150 quarter turns.</p>
+        <p>The network had learned exactly this. The exam punished it for being a good pupil.</p>
+      </section>
+      <section>
+        <h2>What stays</h2>
+        <p>Let the teacher take the exam first. If a method that always works scores zero, the exam is broken.</p>
+        <p>And the rules still win. They solve every cube with a few hundred lines of code; the network needs 12.6 million numbers and misses one cube in twenty.</p>
+        <a class="go" href="./">Watch the rules solve a cube</a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>The figures come from <a href="REPO_URL/blob/main/experiments/compare.py">one script</a> that everybody can run. The trained networks are <a href="REPO_URL/releases/tag/networks-v1">a separate download</a>; the reinforcement learning agent is not published. <a href="REPO_URL/blob/main/docs/experiments.md">The full write-up</a> also lists the mistakes in the experiments and the older figures that could not be repeated.</p>
+    <p>Quarter Turn is a hobby project. It is not affiliated with or endorsed by the owners of the Rubik’s brand. This site sets no cookies and tracks nobody; best times stay in your browser. <a href="licences.txt">Licences</a></p>
+  </footer>
+</body>
+</html>

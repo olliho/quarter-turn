@@ -1,0 +1,80 @@
+# Quarter Turn
+
+A 3D puzzle cube for the browser that you can play with, that shows you the next move, and that
+can solve itself.
+
+<!-- After the first deployment, put the link to the live site here. -->
+
+![A scrambled cube is solved in the last steps](docs/solving.gif)
+
+## The story
+
+Fixed rules, the ones beginners learn, solve every cube.
+A neural network copied them and picks the same move 98.3 % of the time.
+Still it seemed to solve nothing, and the project was filed as a failure.
+Then the rules took the same test, and they failed too: the test was broken.
+In a fair test the network solves 948 of 1,000 cubes, and the rules solve all of them.
+
+[The full write-up](docs/experiments.md) covers all experiments, including reinforcement
+learning, which got nowhere, and the mistakes on the way.
+
+## What the site does
+
+- Turn layers by dragging, with buttons or with the keyboard. Undo and redo.
+- "Solve it for me" goes through seven steps, about 116 turns for a full scramble. You can
+  pause, step back and change the speed.
+- "Show move" draws the next move on the cube as an arrow.
+- A clock, best times that stay in your browser, and links that share a scramble.
+- No server, no cookies, no tracking.
+
+## Run it
+
+The site needs no build step. Python 3.10 or newer is enough to serve it:
+
+```
+python serve.py
+```
+
+Then open <http://localhost:8000/web/>.
+
+The cube in the terminal:
+
+```
+pip install -r requirements.txt
+python python/cli.py
+```
+
+The tests:
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+npm test
+```
+
+`npm test` needs Node but installs nothing. Without Node, open
+<http://localhost:8000/tests/web/> to run the same tests in the browser.
+
+## What is where
+
+| Folder | Content |
+| --- | --- |
+| `web/` | The site: plain JavaScript modules, three.js for the picture |
+| `python/` | The cube, the rule solver and the command line. This is the reference |
+| `tests/` | Tests for both. 1,000 shared cubes prove that Python and JavaScript agree |
+| `experiments/` | The neural networks, the reinforcement learning and the comparison |
+| `docs/` | The write-up and an [idea that was not built](docs/product-idea.md) |
+
+## Ideas
+
+Not planned, just worth trying: keep a running game when the page is closed, turn the middle
+layers by dragging, put a time to beat into the shared link, scan a real cube with the camera,
+train the reinforcement learning again with a correct reward.
+
+## Licence
+
+[MIT](LICENSE). The site also contains [three.js](web/vendor/three-LICENSE.txt) (MIT) and the
+typeface [Archivo](web/fonts/Archivo-OFL.txt) (SIL Open Font License 1.1).
+
+This is a hobby project. It is not affiliated with or endorsed by the owners of the Rubik's
+brand.

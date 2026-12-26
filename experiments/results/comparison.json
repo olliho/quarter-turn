@@ -1,0 +1,51 @@
+{
+  "about": "Written by experiments/compare.py. Scrambles: 20 random moves.",
+  "players": {
+    "rules": {
+      "cubes": 1000,
+      "solved_fair": 1000,
+      "solved_old": 1,
+      "position_came_back": 995,
+      "over_150_turns": 932,
+      "endless_loops": 0,
+      "mean_quarter_turns": 186.6
+    },
+    "network": {
+      "cubes": 1000,
+      "solved_fair": 948,
+      "solved_old": 0,
+      "position_came_back": 995,
+      "over_150_turns": 921,
+      "endless_loops": 52,
+      "mean_quarter_turns": 184.0
+    },
+    "dqn": {
+      "cubes": 1000,
+      "solved_fair": 0,
+      "solved_old": 0,
+      "position_came_back": 1000,
+      "over_150_turns": 1000,
+      "endless_loops": 1000,
+      "mean_quarter_turns": null
+    }
+  },
+  "network_accuracy_on_new_cubes": {
+    "all": 0.9834,
+    "decisions": 46415,
+    "white cross": 0.9766,
+    "white corners": 0.9986,
+    "middle layer": 0.9821,
+    "yellow face": 0.9985,
+    "last corners": 1.0,
+    "last edges": 1.0
+  },
+  "dqn_checkpoint": "dqn_ep6500.pth",
+  "dqn_solved_by_scramble_length": {
+    "1": 1.0,
+    "2": 0.949,
+    "3": 0.683,
+    "5": 0.131,
+    "10": 0.0,
+    "20": 0.0
+  }
+}

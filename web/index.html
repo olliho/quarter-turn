@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quarter Turn: a 3D puzzle cube that shows you the way</title>
+  <meta name="description" content="Turn a 3D puzzle cube with your finger, get the next move shown on the cube, or watch seven simple rules solve it.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#dddcd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quarter Turn">
+  <meta property="og:description" content="A 3D puzzle cube to play with, seven rules that always solve it, and a neural network that failed the wrong exam.">
+  <meta property="og:url" content="SITE_URL/">
+  <meta property="og:image" content="SITE_URL/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/play.css">
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body>
+  <main class="app">
+    <div id="stage" role="img" aria-label="3D cube. Turn its faces with the buttons, or with the keys U, D, F, B, L and R."></div>
+
+    <header class="top">
+      <h1 class="brand">Quarter Turn</h1>
+      <nav aria-label="Pages">
+        <a href="./" aria-current="page">Play</a>
+        <a href="rules-against-ai.html">Rules against AI</a>
+      </nav>
+      <div class="clock">
+        <span class="best" id="best"></span>
+        <span><b id="time">0:00</b> min</span>
+        <span><b id="count">0</b> <span id="count-word">moves</span></span>
+      </div>
+    </header>
+
+    <section class="say" aria-live="polite">
+      <p class="step" id="step">&nbsp;</p>
+      <h2 id="title">Your turn</h2>
+      <p id="text">Drag a row of the cube to turn it. Drag beside the cube to look around.</p>
+      <noscript><p>The cube needs JavaScript. <a href="rules-against-ai.html">The story behind it</a> works without.</p></noscript>
+    </section>
+
+    <div class="pad" id="pad" role="group" aria-label="Turn a face"></div>
+
+    <div class="bar" role="group" aria-label="Solution">
+      <button class="icon" id="back" aria-label="Undo one move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3v14L5 10zM3 3h2v14H3z"/></svg></button>
+      <button id="play">Solve it<span class="wide">&nbsp;for me</span></button>
+      <button class="icon" id="forward" aria-label="Next move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3v14l9-7zM15 3h2v14h-2z"/></svg></button>
+      <button id="speed" aria-label="Speed: 1">1×</button>
+      <button id="tip" aria-pressed="false">Show move</button>
+    </div>
+
+    <div class="game" role="group" aria-label="Game">
+      <button id="new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h3c5 0 5 8 10 8h3M2 14h3c1.6 0 2.700-.8 3.600-1.900M11.400 7.900C12.300 6.800 13.400 6 15 6h3M15.500 3.500 18 6l-2.500 2.500M15.500 11.500 18 14l-2.500 2.500"/></svg><span>New scramble</span></button>
+      <button id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v4h4M4.300 8A6.500 6.500 0 1 1 3.500 11"/></svg><span>Start again</span></button>
+      <button id="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 11.500a3.500 3.500 0 0 0 5 0l3-3a3.500 3.500 0 0 0-5-5l-1 1M11.500 8.500a3.500 3.500 0 0 0-5 0l-3 3a3.500 3.500 0 0 0 5 5l1-1"/></svg><span>Copy link</span></button>
+    </div>
+
+    <section class="road" aria-label="Moves">
+      <div id="moves" role="group" aria-label="Moves. Use the left and right arrow keys to step."></div>
+      <ol id="phases" aria-hidden="true"></ol>
+      <p class="keys">Keys: U D F B L R turn a face, with Shift the other way. Z undo, Y redo, T show the move, Space solve or pause, N new scramble, arrows look around.</p>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tests</title>
+<style>body{font:16px/1.6 system-ui;margin:2rem;max-width:70ch}.bad{color:#c00}li{overflow-wrap:anywhere}</style>
+<h1 id="sum">Running …</h1>
+<p>Serve the repository root (<code>python -m http.server</code>) and open <code>/tests/web/</code>.</p>
+<ol id="list"></ol>
+<script type="module">
+import { tests } from "./tests.js";
+import "./view-tests.js";
+const load = async (name) => (await fetch(`../fixtures/${name}`)).json();
+let failed = 0;
+for (const { name, run } of tests) {
+  const li = document.createElement("li");
+  const t = performance.now();
+  try { await run(load); li.textContent = `${name} (${Math.round(performance.now() - t)} ms)`; }
+  catch (error) { failed++; li.className = "bad"; li.textContent = `FAILED ${name}: ${error.message}`; }
+  list.append(li);
+  await new Promise((r) => setTimeout(r));
+}
+sum.textContent = document.title = failed ? `${failed} of ${tests.length} failed` : `${tests.length} tests passed`;
+</script>
+</html>

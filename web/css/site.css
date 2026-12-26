@@ -1,0 +1,55 @@
+/* Shared by all pages. */
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 400 750;
+  font-stretch: 100% 112%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #dddcd6;
+  --floor: #cfcec7;
+  --ink: #17181a;
+  --soft: #51524f;
+  --line: #b9b8b0;
+  --key: #efeeea;
+  --hot: #ff5a1f;
+  --on-hot: #17181a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1c1e;
+    --floor: #141517;
+    --ink: #f1f0ec;
+    --soft: #a9aaa6;
+    --line: #3d3f42;
+    --key: #2a2c2f;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 Archivo, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { font-weight: 750; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; }
+
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+
+.brand { margin: 0; font-size: 1.375rem; font-weight: 750; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.01em; }
+.brand a { color: inherit; text-decoration: none; }
+
+nav { display: flex; gap: 22px; }
+nav a { color: var(--soft); font-size: 0.9375rem; text-decoration: none; padding: 6px 0; white-space: nowrap; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); box-shadow: 0 2px var(--ink); }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
