@@ -27,6 +27,10 @@ learning, which got nowhere, and the mistakes on the way.
 - A trainer teaches the solution in seven lessons. Every cube is prepared for one step: first
   you follow arrows, then letters, then you do it from memory. The letters fit the way you hold
   the cube, so you can use them on a real one.
+- "My cube" helps with a real cube. Tap in the colours of its six sides, and the page guides you
+  to the solved cube one turn at a time, about 140 turns for a well mixed one. It notices colours
+  that cannot be right and often says which sticker to look at. It needs a cube with the usual
+  colours: white opposite yellow, green opposite blue, orange opposite red.
 - A clock, best times and lesson progress that stay in your browser, and links that share a scramble.
 - No server, no cookies, no tracking.
 
@@ -71,7 +75,8 @@ npm test
 ## Ideas
 
 Not planned, just worth trying: keep a running game when the page is closed, turn the middle
-layers by dragging, put a time to beat into the shared link, scan a real cube with the camera,
+layers by dragging, put a time to beat into the shared link, read the colours of a real cube with
+the camera,
 train the reinforcement learning again with a correct reward.
 
 ## Licence
